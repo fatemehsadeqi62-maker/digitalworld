@@ -1,73 +1,106 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#090b18">
-  <meta name="robots" content="index, follow">
+    <title>{% block title %}Digital World | طراحی سایت حرفه‌ای{% endblock %}</title>
 
-  <title>{% block title %}Digital World | طراحی سایت و خدمات دیجیتال{% endblock %}</title>
+    <meta name="description" content="{% block description %}Digital World، خدمات طراحی و توسعه وب‌سایت، طراحی فروشگاه اینترنتی و ارائه راهکارهای دیجیتال.{% endblock %}">
 
-  <meta name="description" content="{% block description %}Digital World؛ ارائه خدمات طراحی و توسعه وب‌سایت، طراحی فروشگاه اینترنتی، نمونه‌کارهای حرفه‌ای و آموزش مفاهیم دنیای وب.{% endblock %}">
+    <!-- Google Search Console Verification -->
+    <meta name="google-site-verification" content="47Bap6pwxMsZWGurei8W9Vnmu">
 
-  <meta name="author" content="Digital World">
+    <!-- SEO -->
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Digital World">
+    <link rel="canonical" href="{{ request.base_url }}">
 
-  <link rel="canonical" href="{{ request.url.split('?')[0] }}">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="Digital World">
+    <meta property="og:title" content="{% block og_title %}Digital World | طراحی سایت{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}طراحی و توسعه وب‌سایت‌های حرفه‌ای و اختصاصی{% endblock %}">
+    <meta property="og:url" content="{{ request.base_url }}">
 
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="fa_IR">
-  <meta property="og:site_name" content="Digital World">
-  <meta property="og:title" content="{% block og_title %}Digital World | دنیای دیجیتال{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}طراحی سایت، توسعه وب و راهکارهای دیجیتال{% endblock %}">
-  <meta property="og:url" content="{{ request.url.split('?')[0] }}">
+    <meta name="theme-color" content="#090b18">
 
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Digital World | دنیای دیجیتال">
-  <meta name="twitter:description" content="طراحی و توسعه وب‌سایت و خدمات دیجیتال">
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-  {% block extra_head %}{% endblock %}
+    {% block head %}{% endblock %}
 </head>
 
 <body>
-  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
 
-  <header class="top">
-    <a class="brand" href="{{ url_for('home') }}">
-      <span class="brand-mark">D</span>
-      <span class="brand-name">DIGITAL <b>WORLD</b></span>
-    </a>
+    <header class="site-header">
+        <div class="container header-inner">
 
-    <nav aria-label="منوی اصلی">
-      <a href="{{ url_for('home') }}">خانه</a>
-      <a href="{{ url_for('home') }}#plans">خدمات</a>
-      <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a>
-      <a href="{{ url_for('announcements_page') }}">اطلاعیه‌ها</a>
-      <a href="{{ url_for('learn') }}">واژه‌نامه</a>
-    </nav>
-  </header>
+            <a href="{{ url_for('home') }}" class="logo">
+                <span>Digital</span> World
+            </a>
 
-  <main class="container">
-    {% with messages=get_flashed_messages(with_categories=true) %}
-      {% for category,message in messages %}
-        <div class="notice {{ category }}">{{ message }}</div>
-      {% endfor %}
-    {% endwith %}
+            <nav class="main-nav">
+                <a href="{{ url_for('home') }}">خانه</a>
+                <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a>
+                <a href="{{ url_for('announcements') }}">اطلاعیه‌ها</a>
+                <a href="{{ url_for('learn') }}">آموزش و واژه‌نامه</a>
+            </nav>
 
-    {% block content %}{% endblock %}
-  </main>
+            <a href="#contact" class="header-button">شروع همکاری</a>
 
-  <footer>
-    <span>DIGITAL WORLD</span>
-    · دنیای دیجیتال · طراحی و توسعه وب‌سایت
-  </footer>
+        </div>
+    </header>
 
-  <script src="{{ url_for('static',filename='js/main.js') }}" defer></script>
-  {% block extra_scripts %}{% endblock %}
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer" id="contact">
+        <div class="container footer-inner">
+
+            <div>
+                <a href="{{ url_for('home') }}" class="logo">
+                    <span>Digital</span> World
+                </a>
+                <p>ایده‌هایت را به تجربه‌های آنلاین تبدیل کن.</p>
+            </div>
+
+            <div class="footer-links">
+                <a href="{{ url_for('home') }}">خانه</a>
+                <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a>
+                <a href="{{ url_for('announcements') }}">اطلاعیه‌ها</a>
+                <a href="{{ url_for('learn') }}">واژه‌نامه</a>
+            </div>
+
+            <p class="copyright">
+                © تمام حقوق برای Digital World محفوظ است.
+            </p>
+
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
 </body>
 </html>
 
