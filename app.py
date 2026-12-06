@@ -3,6 +3,7 @@ import os
 import sqlite3
 import secrets
 import uuid
+import xml.etree.ElementTree as ET
 
 from pathlib import Path
 from functools import wraps
@@ -48,6 +49,19 @@ app.config["SECRET_KEY"] = os.getenv(
 
 app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 app.config["UPLOAD_FOLDER"] = str(UPLOADS)
+
+
+# =========================
+# SEO CONFIG
+# =========================
+
+SITE_URL = "https://digitalworld-zgop.onrender.com"
+
+SITEMAP_NAMESPACE = (
+    "http://www.sitemaps.org/schemas/sitemap/0.9"
+)
+
+ET.register_namespace("", SITEMAP_NAMESPACE)
 
 
 # =========================
@@ -225,6 +239,97 @@ def inject_globals():
 
 
 # =========================
+# SEO: ROBOTS.TXT
+# =========================
+
+@app.route("/robots.txt")
+def robots_txt():
+
+    content = f"""User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: {SITE_URL}/sitemap.xml
+"""
+
+    return content, 200, {
+        "Content-Type": "text/plain; charset=utf-8"
+    }
+
+
+# =========================
+# SEO: SITEMAP.XML
+# =========================
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+
+    urls = [
+        f"{SITE_URL}/",
+        f"{SITE_URL}/portfolio",
+        f"{SITE_URL}/announcements",
+        f"{SITE_URL}/learn",
+    ]
+
+    # صفحات خدمات
+    for slug in PLANS:
+        urls.append(
+            f"{SITE_URL}/plan/{slug}"
+        )
+
+    # صفحات جزئیات اطلاعیه‌ها
+    try:
+
+        with db() as con:
+
+            announcements = con.execute(
+                "SELECT id FROM announcements ORDER BY id DESC"
+            ).fetchall()
+
+        for item in announcements:
+
+            urls.append(
+                f"{SITE_URL}/announcements/{item['id']}"
+            )
+
+    except sqlite3.Error:
+        pass
+
+    # ساخت XML استاندارد
+    root = ET.Element(
+        f"{{{SITEMAP_NAMESPACE}}}urlset"
+    )
+
+    for address in urls:
+
+        url_element = ET.SubElement(
+            root,
+            f"{{{SITEMAP_NAMESPACE}}}url"
+        )
+
+        loc = ET.SubElement(
+            url_element,
+            f"{{{SITEMAP_NAMESPACE}}}loc"
+        )
+
+        loc.text = address
+
+    xml_content = ET.tostring(
+        root,
+        encoding="utf-8",
+        xml_declaration=True
+    )
+
+    return app.response_class(
+        xml_content,
+        status=200,
+        mimetype="application/xml"
+    )
+
+
+# =========================
 # HOME
 # =========================
 
@@ -259,23 +364,36 @@ def home():
 
 @app.route("/announcements")
 def announcements_page():
+
     with db() as con:
+
         items = con.execute(
             "SELECT * FROM announcements ORDER BY id DESC"
         ).fetchall()
-    return render_template("announcements.html", items=items)
+
+    return render_template(
+        "announcements.html",
+        items=items
+    )
 
 
 @app.route("/announcements/<int:item_id>")
 def announcement_detail(item_id):
+
     with db() as con:
+
         item = con.execute(
             "SELECT * FROM announcements WHERE id=?",
             (item_id,)
         ).fetchone()
+
     if not item:
         abort(404)
-    return render_template("announcement_detail.html", item=item)
+
+    return render_template(
+        "announcement_detail.html",
+        item=item
+    )
 
 
 # =========================
@@ -499,7 +617,6 @@ def admin_login():
             ""
         )
 
-        # رفع خطای مقایسه رمز فارسی
         if password_hash:
 
             try:
@@ -754,33 +871,70 @@ def add_tutorial():
 )
 @admin_required
 def edit_tutorial(item_id):
-    title = request.form.get("title", "").strip()
-    body = request.form.get("body", "").strip()
+
+    title = request.form.get(
+        "title", ""
+    ).strip()
+
+    body = request.form.get(
+        "body", ""
+    ).strip()
+
     if not title or not body:
-        flash("عنوان و توضیحات واژه‌نامه الزامی است.", "error")
-        return redirect(url_for("admin_dashboard"))
+
+        flash(
+            "عنوان و توضیحات واژه‌نامه الزامی است.",
+            "error"
+        )
+
+        return redirect(
+            url_for("admin_dashboard")
+        )
 
     with db() as con:
+
         row = con.execute(
             "SELECT file FROM tutorials WHERE id=?",
             (item_id,)
         ).fetchone()
+
         if not row:
             abort(404)
+
         new_file = None
+
         try:
-            new_file = save_upload(request.files.get("file"), ALLOWED_FILES)
+
+            new_file = save_upload(
+                request.files.get("file"),
+                ALLOWED_FILES
+            )
+
         except ValueError as e:
+
             flash(str(e), "error")
-            return redirect(url_for("admin_dashboard"))
+
+            return redirect(
+                url_for("admin_dashboard")
+            )
 
         con.execute(
-            "UPDATE tutorials SET title=?, body=?, file=COALESCE(?, file) WHERE id=?",
+            """
+            UPDATE tutorials
+            SET title=?, body=?, file=COALESCE(?, file)
+            WHERE id=?
+            """,
             (title, body, new_file, item_id)
         )
 
-    flash("مدخل واژه‌نامه ویرایش شد.", "success")
-    return redirect(url_for("admin_dashboard"))
+    flash(
+        "مدخل واژه‌نامه ویرایش شد.",
+        "success"
+    )
+
+    return redirect(
+        url_for("admin_dashboard")
+    )
 
 
 # =========================
@@ -826,79 +980,183 @@ def delete_tutorial(item_id):
 # ANNOUNCEMENT MANAGEMENT
 # =========================
 
-@app.route("/admin/announcement/add", methods=["POST"])
+@app.route(
+    "/admin/announcement/add",
+    methods=["POST"]
+)
 @admin_required
 def add_announcement():
-    title = request.form.get("title", "").strip()
-    body = request.form.get("body", "").strip()
+
+    title = request.form.get(
+        "title", ""
+    ).strip()
+
+    body = request.form.get(
+        "body", ""
+    ).strip()
+
     if not title or not body:
-        flash("عنوان و متن اطلاعیه الزامی است.", "error")
-        return redirect(url_for("admin_dashboard"))
+
+        flash(
+            "عنوان و متن اطلاعیه الزامی است.",
+            "error"
+        )
+
+        return redirect(
+            url_for("admin_dashboard")
+        )
 
     try:
-        image = save_upload(request.files.get("image"), ALLOWED_IMAGES)
+
+        image = save_upload(
+            request.files.get("image"),
+            ALLOWED_IMAGES
+        )
+
     except ValueError as e:
+
         flash(str(e), "error")
-        return redirect(url_for("admin_dashboard"))
+
+        return redirect(
+            url_for("admin_dashboard")
+        )
 
     with db() as con:
+
         con.execute(
-            "INSERT INTO announcements(title, body, image, created_at) VALUES(?,?,?,?)",
-            (title, body, image, datetime.now().strftime("%Y-%m-%d %H:%M"))
+            """
+            INSERT INTO announcements(
+                title, body, image, created_at
+            )
+            VALUES(?,?,?,?)
+            """,
+            (
+                title,
+                body,
+                image,
+                datetime.now().strftime("%Y-%m-%d %H:%M")
+            )
         )
-    flash("اطلاعیه منتشر شد و در صفحه اصلی نمایش داده می‌شود.", "success")
-    return redirect(url_for("admin_dashboard"))
+
+    flash(
+        "اطلاعیه منتشر شد و در صفحه اصلی نمایش داده می‌شود.",
+        "success"
+    )
+
+    return redirect(
+        url_for("admin_dashboard")
+    )
 
 
-@app.route("/admin/announcement/<int:item_id>/edit", methods=["POST"])
+@app.route(
+    "/admin/announcement/<int:item_id>/edit",
+    methods=["POST"]
+)
 @admin_required
 def edit_announcement(item_id):
-    title = request.form.get("title", "").strip()
-    body = request.form.get("body", "").strip()
+
+    title = request.form.get(
+        "title", ""
+    ).strip()
+
+    body = request.form.get(
+        "body", ""
+    ).strip()
+
     if not title or not body:
-        flash("عنوان و متن اطلاعیه الزامی است.", "error")
-        return redirect(url_for("admin_dashboard"))
+
+        flash(
+            "عنوان و متن اطلاعیه الزامی است.",
+            "error"
+        )
+
+        return redirect(
+            url_for("admin_dashboard")
+        )
 
     with db() as con:
+
         row = con.execute(
             "SELECT image FROM announcements WHERE id=?",
             (item_id,)
         ).fetchone()
+
         if not row:
             abort(404)
+
         try:
-            new_image = save_upload(request.files.get("image"), ALLOWED_IMAGES)
+
+            new_image = save_upload(
+                request.files.get("image"),
+                ALLOWED_IMAGES
+            )
+
         except ValueError as e:
+
             flash(str(e), "error")
-            return redirect(url_for("admin_dashboard"))
+
+            return redirect(
+                url_for("admin_dashboard")
+            )
 
         con.execute(
-            "UPDATE announcements SET title=?, body=?, image=COALESCE(?, image) WHERE id=?",
+            """
+            UPDATE announcements
+            SET title=?, body=?, image=COALESCE(?, image)
+            WHERE id=?
+            """,
             (title, body, new_image, item_id)
         )
 
     if new_image and row["image"]:
-        (UPLOADS / row["image"]).unlink(missing_ok=True)
 
-    flash("اطلاعیه ویرایش شد.", "success")
-    return redirect(url_for("admin_dashboard"))
+        (UPLOADS / row["image"]).unlink(
+            missing_ok=True
+        )
+
+    flash(
+        "اطلاعیه ویرایش شد.",
+        "success"
+    )
+
+    return redirect(
+        url_for("admin_dashboard")
+    )
 
 
-@app.route("/admin/announcement/<int:item_id>/delete", methods=["POST"])
+@app.route(
+    "/admin/announcement/<int:item_id>/delete",
+    methods=["POST"]
+)
 @admin_required
 def delete_announcement(item_id):
+
     with db() as con:
+
         row = con.execute(
             "SELECT image FROM announcements WHERE id=?",
             (item_id,)
         ).fetchone()
-        con.execute("DELETE FROM announcements WHERE id=?", (item_id,))
+
+        con.execute(
+            "DELETE FROM announcements WHERE id=?",
+            (item_id,)
+        )
 
     if row and row["image"]:
-        (UPLOADS / row["image"]).unlink(missing_ok=True)
 
-    flash("اطلاعیه حذف شد.", "success")
-    return redirect(url_for("admin_dashboard"))
+        (UPLOADS / row["image"]).unlink(
+            missing_ok=True
+        )
+
+    flash(
+        "اطلاعیه حذف شد.",
+        "success"
+    )
+
+    return redirect(
+        url_for("admin_dashboard")
+    )
 
 
 # =========================
@@ -1081,3 +1339,4 @@ if __name__ == "__main__":
         port=int(os.getenv("PORT", 5000)),
         debug=False
     )
+
