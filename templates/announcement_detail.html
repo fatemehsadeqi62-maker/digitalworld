@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ item.title }} | Digital World{% endblock %}{% block content %}
+<article class="announcement-detail page-head"><span class="eyebrow">DIGITAL WORLD / ANNOUNCEMENT</span><h1>{{ item.title }}</h1><time>{{ item.created_at }}</time>{% if item.image %}<img src="{{ url_for('public_upload',name=item.image) }}" alt="{{ item.title }}">{% endif %}<p>{{ item.body }}</p><a class="text-link" href="{{ url_for('announcements_page') }}">← بازگشت به اطلاعیه‌ها</a></article>{% endblock %}
