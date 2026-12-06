@@ -1,3 +1,40 @@
-{% extends "base.html" %}{% block title %}واژه‌نامه | Digital World{% endblock %}{% block content %}
-<section class="page-head"><span class="eyebrow">KNOWLEDGE BASE / GLOSSARY</span><h1>واژه‌نامه دنیای وب</h1><p>مفاهیم طراحی و توسعه وب با توضیح‌های ساده و قابل فهم.</p></section>
-<div class="article-list">{% for x in items %}<article class="article"><span class="tag">WEB KNOWLEDGE</span><h2>{{ x.title }}</h2><p>{{ x.body }}</p>{% if x.file %}<a href="{{ url_for('public_upload',name=x.file) }}" target="_blank" rel="noopener">مشاهده فایل پیوست ↗</a>{% endif %}</article>{% else %}<p class="muted">هنوز واژه‌ای منتشر نشده است.</p>{% endfor %}</div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}واژه‌نامه طراحی سایت و اصطلاحات وب | Digital World{% endblock %}
+
+{% block description %}معنی ساده و کاربردی اصطلاحات طراحی سایت، HTML، CSS، بک‌اند، فرانت‌اند، سرور و مفاهیم دنیای وب را در واژه‌نامه Digital World یاد بگیرید.{% endblock %}
+
+{% block og_title %}واژه‌نامه دنیای وب | Digital World{% endblock %}
+
+{% block og_description %}آشنایی با اصطلاحات طراحی و توسعه وب با توضیحات ساده و کاربردی.{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+  <span class="eyebrow">KNOWLEDGE BASE / GLOSSARY</span>
+  <h1>واژه‌نامه طراحی سایت و دنیای وب</h1>
+  <p>با مفاهیم طراحی و توسعه وب آشنا شوید؛ از HTML و CSS تا سرور و بک‌اند، با توضیح‌های ساده و قابل فهم.</p>
+</section>
+
+<section class="article-list">
+  {% for x in items %}
+    <article class="article">
+      <span class="tag">WEB KNOWLEDGE</span>
+      <h2>{{ x.title }}</h2>
+      <p>{{ x.body }}</p>
+
+      {% if x.file %}
+        <a href="{{ url_for('public_upload',name=x.file) }}"
+           target="_blank" rel="noopener">
+          مشاهده فایل پیوست ↗
+        </a>
+      {% endif %}
+    </article>
+  {% else %}
+    <p class="muted">هنوز واژه‌ای منتشر نشده است.</p>
+  {% endfor %}
+</section>
+
+{% endblock %}
+
