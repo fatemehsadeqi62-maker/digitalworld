@@ -1,1 +1,64 @@
-{% extends "base.html" %}{% block content %}<section class="page-head"><span class="eyebrow">PLAN DETAILS</span><h1>{{ plan.name }}</h1><p>{{ plan.desc }}</p><strong class="price">{{ plan.price }}</strong><a class="btn" href="{{ url_for('order',slug=slug) }}">ثبت سفارش این مدل</a></section><h2>نمونه‌کارهای این مدل</h2><div class="work-grid">{% for w in works %}<article class="work">{% if w.image %}<img src="{{ url_for('public_upload',name=w.image) }}">{% else %}<div class="placeholder">DIGITAL WORLD</div>{% endif %}<div><b>{{ w.title }}</b><p>{{ w.description }}</p>{% if w.link %}<a href="{{ w.link }}" target="_blank" rel="noopener">مشاهده سایت ↗</a>{% endif %}</div></article>{% else %}<p class="muted">برای این مدل هنوز نمونه‌کاری ثبت نشده است.</p>{% endfor %}</div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}{{ plan.name }} | طراحی سایت حرفه‌ای | Digital World{% endblock %}
+
+{% block description %}{{ plan.desc }} خدمات {{ plan.name }} در Digital World. مشاهده جزئیات، قیمت و نمونه‌کارها و ثبت سفارش طراحی سایت.{% endblock %}
+
+{% block og_title %}{{ plan.name }} | Digital World{% endblock %}
+
+{% block og_description %}{{ plan.desc }} مشاهده جزئیات خدمات و نمونه‌کارهای Digital World.{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+  <span class="eyebrow">PLAN DETAILS</span>
+
+  <h1>{{ plan.name }}</h1>
+
+  <p>{{ plan.desc }}</p>
+
+  <strong class="price">{{ plan.price }}</strong>
+
+  <a class="btn" href="{{ url_for('order',slug=slug) }}">
+    ثبت سفارش این مدل
+  </a>
+</section>
+
+<section>
+  <h2>نمونه‌کارهای طراحی {{ plan.name }}</h2>
+
+  <div class="work-grid">
+    {% for w in works %}
+      <article class="work">
+        {% if w.image %}
+          <img
+            src="{{ url_for('public_upload',name=w.image) }}"
+            alt="نمونه‌کار {{ w.title }} در خدمات {{ plan.name }}"
+            loading="lazy"
+          >
+        {% else %}
+          <div class="placeholder">DIGITAL WORLD</div>
+        {% endif %}
+
+        <div>
+          <h3>{{ w.title }}</h3>
+          <p>{{ w.description }}</p>
+
+          {% if w.link %}
+            <a href="{{ w.link }}" target="_blank" rel="noopener">
+              مشاهده سایت ↗
+            </a>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <p class="muted">
+        برای این مدل هنوز نمونه‌کاری ثبت نشده است.
+      </p>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
+
