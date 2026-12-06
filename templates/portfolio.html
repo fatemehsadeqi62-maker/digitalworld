@@ -1,1 +1,62 @@
-{% extends "base.html" %}{% block content %}<section class="page-head"><span class="eyebrow">OUR PORTFOLIO</span><h1>نمونه‌کارهای ما</h1><p>نمونه‌ها بر اساس مدل طراحی سایت دسته‌بندی شده‌اند.</p></section>{% for slug,p in plans.items() %}<h2>{{ p.name }}</h2><div class="work-grid">{% for w in items if w.plan == slug %}<article class="work">{% if w.image %}<img src="{{ url_for('public_upload',name=w.image) }}">{% else %}<div class="placeholder">DIGITAL WORLD</div>{% endif %}<div><b>{{ w.title }}</b><p>{{ w.description }}</p>{% if w.link %}<a href="{{ w.link }}" target="_blank" rel="noopener">مشاهده سایت ↗</a>{% endif %}</div></article>{% else %}<p class="muted">نمونه‌ای برای این مدل ثبت نشده است.</p>{% endfor %}</div>{% endfor %}{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}نمونه‌کارهای طراحی سایت | پروژه‌های Digital World{% endblock %}
+
+{% block description %}مشاهده نمونه‌کارهای طراحی سایت، فروشگاه اینترنتی و پروژه‌های توسعه وب در Digital World. با سبک طراحی و پروژه‌های اجراشده آشنا شوید.{% endblock %}
+
+{% block og_title %}نمونه‌کارهای طراحی سایت | Digital World{% endblock %}
+
+{% block og_description %}مجموعه‌ای از نمونه‌کارهای طراحی و توسعه وب‌سایت در Digital World.{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+  <span class="eyebrow">OUR PORTFOLIO</span>
+  <h1>نمونه‌کارهای طراحی سایت</h1>
+  <p>مجموعه‌ای از پروژه‌ها و نمونه‌های طراحی وب‌سایت، دسته‌بندی‌شده بر اساس نوع خدمات.</p>
+</section>
+
+{% for slug,p in plans.items() %}
+
+<section>
+  <h2>نمونه‌کارهای {{ p.name }}</h2>
+
+  <div class="work-grid">
+    {% for w in items if w.plan == slug %}
+
+      <article class="work">
+
+        {% if w.image %}
+          <img
+            src="{{ url_for('public_upload',name=w.image) }}"
+            alt="نمونه طراحی سایت {{ w.title }}، {{ p.name }}"
+            loading="lazy"
+          >
+        {% else %}
+          <div class="placeholder">DIGITAL WORLD</div>
+        {% endif %}
+
+        <div>
+          <h3>{{ w.title }}</h3>
+          <p>{{ w.description }}</p>
+
+          {% if w.link %}
+            <a href="{{ w.link }}" target="_blank" rel="noopener">
+              مشاهده سایت ↗
+            </a>
+          {% endif %}
+        </div>
+
+      </article>
+
+    {% else %}
+      <p class="muted">نمونه‌ای برای این مدل ثبت نشده است.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% endfor %}
+
+{% endblock %}
+
