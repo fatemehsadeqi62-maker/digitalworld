@@ -1,3 +1,59 @@
-{% extends "base.html" %}{% block title %}اطلاعیه‌ها | Digital World{% endblock %}{% block content %}
-<section class="page-head"><span class="eyebrow">DIGITAL WORLD / UPDATES</span><h1>اطلاعیه‌ها</h1><p>آخرین خبرها و اطلاع‌رسانی‌های مجموعه.</p></section>
-<div class="announcement-grid full-announcements">{% for a in items %}<article class="announcement-card">{% if a.image %}<img src="{{ url_for('public_upload',name=a.image) }}" alt="{{ a.title }}">{% endif %}<div class="announcement-content"><time>{{ a.created_at }}</time><h2>{{ a.title }}</h2><p>{{ a.body|truncate(220) }}</p><a href="{{ url_for('announcement_detail',item_id=a.id) }}">مشاهده کامل ↗</a></div></article>{% else %}<div class="empty-state">هنوز اطلاعیه‌ای منتشر نشده است.</div>{% endfor %}</div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}آخرین اطلاعیه‌ها و اخبار | Digital World{% endblock %}
+
+{% block description %}جدیدترین اطلاعیه‌ها، اخبار، به‌روزرسانی خدمات و مطالب منتشرشده در مجموعه Digital World را دنبال کنید.{% endblock %}
+
+{% block og_title %}اطلاعیه‌ها و اخبار Digital World{% endblock %}
+
+{% block og_description %}آخرین خبرها و اطلاع‌رسانی‌های دنیای دیجیتال.{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+  <span class="eyebrow">DIGITAL WORLD / UPDATES</span>
+  <h1>آخرین اطلاعیه‌ها و اخبار</h1>
+  <p>جدیدترین خبرها، اطلاع‌رسانی‌ها و به‌روزرسانی‌های مجموعه Digital World.</p>
+</section>
+
+<div class="announcement-grid full-announcements">
+
+  {% for a in items %}
+
+    <article class="announcement-card">
+
+      {% if a.image %}
+        <img
+          src="{{ url_for('public_upload',name=a.image) }}"
+          alt="تصویر اطلاعیه {{ a.title }}"
+          loading="lazy"
+        >
+      {% endif %}
+
+      <div class="announcement-content">
+        <time>{{ a.created_at }}</time>
+
+        <h2>{{ a.title }}</h2>
+
+        <p>{{ a.body|truncate(220) }}</p>
+
+        <a href="{{ url_for('announcement_detail',item_id=a.id) }}">
+          مشاهده کامل اطلاعیه ↗
+        </a>
+      </div>
+
+    </article>
+
+  {% else %}
+
+    <div class="empty-state">
+      هنوز اطلاعیه‌ای منتشر نشده است.
+    </div>
+
+  {% endfor %}
+
+</div>
+
+{% endblock %}
+
