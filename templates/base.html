@@ -40,31 +40,34 @@
 
 <body>
 
-    <header class="site-header">
-        <div class="container header-inner">
+    <!-- Header -->
+    <header class="top">
 
-            <a href="{{ url_for('home') }}" class="logo">
-                <span>Digital</span> World
-            </a>
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-mark">D</span>
+            <span class="brand-name">Digital <b>World</b></span>
+        </a>
 
-            <nav class="main-nav">
-                <a href="{{ url_for('home') }}">خانه</a>
-                <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a>
-                <a href="{{ url_for('announcements_page') }}">اطلاعیه‌ها</a>
-                <a href="{{ url_for('learn') }}">آموزش و واژه‌نامه</a>
-            </nav>
+        <nav>
+            <a href="{{ url_for('home') }}">خانه</a>
+            <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a>
+            <a href="{{ url_for('announcements_page') }}">اطلاعیه‌ها</a>
+            <a href="{{ url_for('learn') }}">آموزش و واژه‌نامه</a>
+        </nav>
 
-            <a href="#contact" class="header-button">شروع همکاری</a>
+        <a href="#contact" class="nav-admin">شروع همکاری</a>
 
-        </div>
     </header>
 
+    <!-- Main Content -->
     <main>
+
+        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                <div class="container flash-container">
+                <div class="container">
                     {% for category, message in messages %}
-                        <div class="flash-message {{ category }}">
+                        <div class="flash {{ category }}">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -73,30 +76,29 @@
         {% endwith %}
 
         {% block content %}{% endblock %}
+
     </main>
 
-    <footer class="site-footer" id="contact">
-        <div class="container footer-inner">
+    <!-- Footer -->
+    <footer id="contact">
 
-            <div>
-                <a href="{{ url_for('home') }}" class="logo">
-                    <span>Digital</span> World
-                </a>
-                <p>ایده‌هایت را به تجربه‌های آنلاین تبدیل کن.</p>
-            </div>
+        <p>
+            <a href="{{ url_for('home') }}">
+                <span>Digital World</span>
+            </a>
+        </p>
 
-            <div class="footer-links">
-                <a href="{{ url_for('home') }}">خانه</a>
-                <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a>
-                <a href="{{ url_for('announcements_page') }}">اطلاعیه‌ها</a>
-                <a href="{{ url_for('learn') }}">واژه‌نامه</a>
-            </div>
+        <p>ایده‌هایت را به تجربه‌های آنلاین تبدیل کن.</p>
 
-            <p class="copyright">
-                © تمام حقوق برای Digital World محفوظ است.
-            </p>
+        <p>
+            <a href="{{ url_for('home') }}">خانه</a> |
+            <a href="{{ url_for('portfolio') }}">نمونه‌کارها</a> |
+            <a href="{{ url_for('announcements_page') }}">اطلاعیه‌ها</a> |
+            <a href="{{ url_for('learn') }}">واژه‌نامه</a>
+        </p>
 
-        </div>
+        <p>© تمام حقوق برای Digital World محفوظ است.</p>
+
     </footer>
 
     {% block scripts %}{% endblock %}
